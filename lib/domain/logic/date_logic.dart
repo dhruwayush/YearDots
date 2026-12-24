@@ -1,29 +1,59 @@
-import 'package:year_dots/domain/models/year_progress.dart';
+import 'dart:math' as math;
+import 'dart:ui';
 
+import 'package:year_dots/domain/models/countdown.dart';
+import 'package:year_dots/domain/models/dot_progress.dart';
+import 'package:year_dots/domain/models/special_day.dart';
+
+/// Mirrored by DotProgress.kt, which does the same for the wallpaper and widget.
 class DateLogic {
-  static YearProgress calculateProgress([DateTime? at]) {
-    final now = at ?? DateTime.now();
+  static const List<String> englishMonths = [
+    "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
+    "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
+  ];
 
-    // Count calendar days in UTC, where every day is exactly 24 hours. Local
-    // midnights can be 23 or 25 hours apart when daylight saving changes.
-    final today = DateTime.utc(now.year, now.month, now.day);
-    final startOfYear = DateTime.utc(now.year, 1, 1);
-    final nextYear = DateTime.utc(now.year + 1, 1, 1);
+  /// The calendar date in UTC, where every day is exactly 24 hours. Local
+  /// midnights can be 23 or 25 hours apart when daylight saving changes.
+  static DateTime dateOnly(DateTime date) => DateTime.utc(date.year, date.month, date.day);
 
-    final totalDays = nextYear.difference(startOfYear).inDays;
-    final dayOfYear = today.difference(startOfYear).inDays + 1;
+  static int daysBetween(DateTime from, DateTime to) =>
+      dateOnly(to).difference(dateOnly(from)).inDays;
 
-    const months = [
-      "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
-      "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
-    ];
+  /// "2026-12-31"
+  static String format(DateTime date) => dateOnly(date).toIso8601String().substring(0, 10);
 
-    return YearProgress(
-      dayOfYear: dayOfYear,
+  static DotProgress calculateProgress(
+    DateTime now, {
+    Countdown? countdown,
+    List<SpecialDay> specialDays = const [],
+    List<String> monthNames = englishMonths,
+  }) {
+    final start = countdown?.start ?? DateTime.utc(now.year, 1, 1);
+    final end = countdown?.end ?? DateTime.utc(now.year, 12, 31);
+    final totalDays = daysBetween(start, end) + 1;
+
+    final specialDots = <int, Color>{};
+    for (final special in specialDays) {
+      final dates = special.yearly
+          ? [for (var year = start.year; year <= end.year; year++) _inYear(special.date, year)]
+          : [special.date];
+      for (final date in dates) {
+        final dot = daysBetween(start, date) + 1;
+        if (dot >= 1 && dot <= totalDays) specialDots[dot] = special.color;
+      }
+    }
+
+    return DotProgress(
+      heading: countdown?.title.toUpperCase() ?? monthNames[now.month - 1],
       totalDays: totalDays,
-      daysLeft: totalDays - dayOfYear,
-      progressPercent: (dayOfYear / totalDays) * 100,
-      monthName: months[now.month - 1],
+      today: daysBetween(start, now) + 1,
+      specialDots: specialDots,
     );
+  }
+
+  /// The same date in another year. 29 February becomes the 28th if needed.
+  static DateTime _inYear(DateTime date, int year) {
+    final lastOfMonth = DateTime.utc(year, date.month + 1, 0).day;
+    return DateTime.utc(year, date.month, math.min(date.day, lastOfMonth));
   }
 }

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:year_dots/core/constants/app_colors.dart';
 import 'package:year_dots/core/constants/app_info.dart';
-import 'package:year_dots/data/services/wallpaper_service.dart';
+import 'package:year_dots/presentation/native_actions.dart';
 import 'package:year_dots/presentation/viewmodels/home_viewmodel.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -333,7 +333,7 @@ class SettingsScreen extends StatelessWidget {
             width: double.infinity,
             child: OutlinedButton(
               onPressed: () async {
-                await WallpaperService.openLiveWallpaperPicker();
+                await openWallpaperPicker(context);
               },
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
@@ -373,7 +373,7 @@ class SettingsScreen extends StatelessWidget {
             textColor: textColor,
             secondaryTextColor: secondaryTextColor,
             onTap: () async {
-                 await WallpaperService.openLiveWallpaperPicker();
+                 await openWallpaperPicker(context);
             },
           ),
         ],

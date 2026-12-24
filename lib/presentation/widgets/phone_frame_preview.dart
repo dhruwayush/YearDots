@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:year_dots/core/constants/app_colors.dart';
-import 'package:year_dots/domain/models/year_progress.dart';
+import 'package:year_dots/core/constants/app_theme.dart';
+import 'package:year_dots/domain/models/dot_progress.dart';
 import 'package:year_dots/presentation/painters/wallpaper_painter.dart';
 
 class PhoneFramePreview extends StatelessWidget {
-  final YearProgress progress;
+  final DotProgress progress;
   final AppTheme theme;
 
   const PhoneFramePreview({
@@ -46,7 +47,7 @@ class PhoneFramePreview extends StatelessWidget {
                 child: Text(
                   "9:41",
                   textScaler: TextScaler.noScaling,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: (theme.isLight ? Colors.black : Colors.white).withValues(alpha: 0.7), fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
               Align(

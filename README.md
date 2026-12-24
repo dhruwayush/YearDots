@@ -1,13 +1,22 @@
 # YearDots
 
-An Android live wallpaper that shows the year as a grid of dots, one per day.
+An Android live wallpaper and home screen widget that show the year, or a countdown to your own date, as a grid of dots, one per day.
 
 ## How it works
 
-- `android/app/src/main/kotlin/com/yeardots/year_dots/YearDotsWallpaperService.kt` draws the wallpaper.
-- `lib/` is the Flutter app: a preview, the customizer and settings. It saves the theme to shared preferences, which the wallpaper service reads.
-- `lib/presentation/painters/wallpaper_painter.dart` draws the in-app preview. It mirrors the Kotlin drawing code, so change both together.
-- `website/` is the static site, including the APK people download.
+`lib/` is the Flutter app: a preview, the customizer, countdowns, special days and settings. It saves everything to shared preferences. The Kotlin code in `android/app/src/main/kotlin/com/yeardots/year_dots/` reads them and draws the wallpaper (`YearDotsWallpaperService.kt`) and widget (`YearDotsWidget.kt`).
+
+The app's preview repeats the Kotlin logic in Dart, so change both together:
+
+| Kotlin | Dart |
+| --- | --- |
+| `DotSettings.kt` (saved values, colours) | `home_viewmodel.dart`, `app_theme.dart` |
+| `DotProgress.kt` (which dots) | `date_logic.dart` |
+| `DotRenderer.kt` (drawing) | `wallpaper_painter.dart` |
+
+The tests on both sides check the same cases.
+
+`website/` is the static site, including the APK people download.
 
 ## Develop
 
@@ -15,6 +24,12 @@ An Android live wallpaper that shows the year as a grid of dots, one per day.
 flutter pub get
 flutter analyze
 flutter test
+```
+
+For the Android tests, build the app once (this creates `gradlew`), then:
+
+```bash
+cd android && ./gradlew :app:testDebugUnitTest
 ```
 
 ## Release
