@@ -28,3 +28,5 @@ flutter test
    ```
 
 `app-arm64-v8a-release.apk` suits nearly all current phones and is much smaller than a combined APK. `app-armeabi-v7a-release.apk` is for old 32-bit phones.
+
+Once you publish a split APK, keep publishing split ones. Flutter adds 2000 to the arm64 build number (1000 for 32-bit), so a later combined APK would count as a downgrade and Android would refuse to install it.
