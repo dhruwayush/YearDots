@@ -1,34 +1,29 @@
 import 'package:year_dots/domain/models/year_progress.dart';
 
 class DateLogic {
-  static YearProgress calculateProgress() {
-    final now = DateTime.now();
-    final startOfYear = DateTime(now.year, 1, 1);
-    final nextYear = DateTime(now.year + 1, 1, 1);
-    
-    // Calculate total days in this year (handling leap years)
+  static YearProgress calculateProgress([DateTime? at]) {
+    final now = at ?? DateTime.now();
+
+    // Count calendar days in UTC, where every day is exactly 24 hours. Local
+    // midnights can be 23 or 25 hours apart when daylight saving changes.
+    final today = DateTime.utc(now.year, now.month, now.day);
+    final startOfYear = DateTime.utc(now.year, 1, 1);
+    final nextYear = DateTime.utc(now.year + 1, 1, 1);
+
     final totalDays = nextYear.difference(startOfYear).inDays;
-    
-    // Calculate day of year (1-based)
-    final diff = now.difference(startOfYear);
-    final dayOfYear = diff.inDays + 1;
-    
-    final daysLeft = totalDays - dayOfYear;
-    final progressPercent = (dayOfYear / totalDays) * 100;
-    
-    // Get Month Name (e.g. JANUARY)
+    final dayOfYear = today.difference(startOfYear).inDays + 1;
+
     const months = [
       "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
       "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
     ];
-    final monthName = months[now.month - 1];
 
     return YearProgress(
       dayOfYear: dayOfYear,
       totalDays: totalDays,
-      daysLeft: daysLeft,
-      progressPercent: progressPercent,
-      monthName: monthName,
+      daysLeft: totalDays - dayOfYear,
+      progressPercent: (dayOfYear / totalDays) * 100,
+      monthName: months[now.month - 1],
     );
   }
 }

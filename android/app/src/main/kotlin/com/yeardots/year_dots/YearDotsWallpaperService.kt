@@ -1,11 +1,12 @@
 package com.yeardots.year_dots
 
-import android.app.WallpaperColors
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.*
-import android.os.Build
 import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
-import android.content.Context
 import java.util.*
 import kotlin.math.ceil
 
@@ -15,17 +16,24 @@ class YearDotsWallpaperService : WallpaperService() {
     }
 
     inner class YearDotsEngine : Engine() {
-        private val handler = android.os.Handler(android.os.Looper.getMainLooper())
-        private val drawRunner = Runnable { draw() }
-        private var isVisible = false
         private var surfaceHolder: SurfaceHolder? = null
+        private var drawnDay: Pair<Int, Int>? = null
+        private var isWatchingClock = false
+
+        // The system sends TIME_TICK every minute, only to running apps and only
+        // while the screen is on. We redraw only when the day has changed.
+        private val clockReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (drawnDay != today()) draw()
+            }
+        }
 
         override fun onVisibilityChanged(visible: Boolean) {
-            isVisible = visible
             if (visible) {
-                handler.post(drawRunner)
+                startWatchingClock()
+                draw()
             } else {
-                handler.removeCallbacks(drawRunner)
+                stopWatchingClock()
             }
         }
 
@@ -37,8 +45,33 @@ class YearDotsWallpaperService : WallpaperService() {
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
             super.onSurfaceDestroyed(holder)
-            isVisible = false
-            handler.removeCallbacks(drawRunner)
+            surfaceHolder = null
+        }
+
+        override fun onDestroy() {
+            stopWatchingClock()
+            super.onDestroy()
+        }
+
+        private fun startWatchingClock() {
+            if (isWatchingClock) return
+            registerReceiver(clockReceiver, IntentFilter().apply {
+                addAction(Intent.ACTION_TIME_TICK)
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            })
+            isWatchingClock = true
+        }
+
+        private fun stopWatchingClock() {
+            if (!isWatchingClock) return
+            unregisterReceiver(clockReceiver)
+            isWatchingClock = false
+        }
+
+        private fun today(): Pair<Int, Int> {
+            val calendar = Calendar.getInstance()
+            return calendar.get(Calendar.YEAR) to calendar.get(Calendar.DAY_OF_YEAR)
         }
 
         override fun onOffsetsChanged(
@@ -60,6 +93,7 @@ class YearDotsWallpaperService : WallpaperService() {
                 canvas = holder.lockCanvas()
                 if (canvas != null) {
                     drawContent(canvas)
+                    drawnDay = today()
                 }
             } finally {
                 if (canvas != null) {
@@ -70,13 +104,10 @@ class YearDotsWallpaperService : WallpaperService() {
                     }
                 }
             }
-            
-            // Schedule next draw? Only if animating. Static dots don't animate.
-            // We rely on external triggers (MethodChannel or Preference changes) to redraw.
-            // However, to be safe, we can check date changes. 
-            // For now, draw once on visibility/surface change.
         }
 
+        // Mirrored by WallpaperPainter in lib/presentation/painters (the in-app
+        // preview). Keep the proportions in the two files equal.
         private fun drawContent(canvas: Canvas) {
             // 1. Get Data from Shared Preferences (Flutter)
             val prefs = applicationContext.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)

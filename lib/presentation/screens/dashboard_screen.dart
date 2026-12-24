@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:year_dots/core/constants/app_colors.dart';
 import 'package:year_dots/presentation/viewmodels/home_viewmodel.dart';
 import 'package:year_dots/presentation/widgets/glass_card.dart';
 import 'package:year_dots/presentation/widgets/phone_frame_preview.dart';
 import 'package:year_dots/presentation/screens/customizer_screen.dart';
 import 'package:year_dots/presentation/screens/settings_screen.dart';
-import 'package:year_dots/data/services/background_service.dart';
+import 'package:year_dots/data/services/wallpaper_service.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -23,7 +22,6 @@ class DashboardScreen extends StatelessWidget {
     final backgroundColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
     final textColor = isDark ? AppColors.textWhite : Colors.black87;
     final secondaryTextColor = isDark ? AppColors.textSecondary : Colors.black54;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -38,7 +36,8 @@ class DashboardScreen extends StatelessWidget {
                 children: [
                   Text(
                     "YearDots",
-                    style: GoogleFonts.spaceGrotesk(
+                    style: TextStyle(
+                      fontFamily: 'SpaceGrotesk',
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                       color: textColor,
@@ -90,13 +89,13 @@ class DashboardScreen extends StatelessWidget {
                                   children: [
                                     const Icon(Icons.pie_chart_outline, color: AppColors.primary, size: 20),
                                     const SizedBox(width: 8),
-                                    Text("COMPLETE", style: GoogleFonts.splineSans(color: secondaryTextColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
+                                    Text("COMPLETE", style: TextStyle(fontFamily: 'SplineSans', color: secondaryTextColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
                                   ],
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
                                   "${progress.progressPercent.toStringAsFixed(0)}%",
-                                  style: GoogleFonts.spaceGrotesk(fontSize: 32, fontWeight: FontWeight.bold, color: textColor),
+                                  style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 32, fontWeight: FontWeight.bold, color: textColor),
                                 ),
                               ],
                             ),
@@ -113,13 +112,13 @@ class DashboardScreen extends StatelessWidget {
                                   children: [
                                     const Icon(Icons.hourglass_bottom, color: AppColors.primary, size: 20),
                                     const SizedBox(width: 8),
-                                    Text("DAYS LEFT", style: GoogleFonts.splineSans(color: secondaryTextColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
+                                    Text("DAYS LEFT", style: TextStyle(fontFamily: 'SplineSans', color: secondaryTextColor, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.0)),
                                   ],
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
                                   "${progress.daysLeft}",
-                                  style: GoogleFonts.spaceGrotesk(fontSize: 32, fontWeight: FontWeight.bold, color: textColor),
+                                  style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 32, fontWeight: FontWeight.bold, color: textColor),
                                 ),
                               ],
                             ),
@@ -146,8 +145,8 @@ class DashboardScreen extends StatelessWidget {
                               ),
                               child: Icon(Icons.palette_outlined, color: secondaryTextColor),
                             ),
-                            title: Text("Customize Style", style: GoogleFonts.splineSans(color: textColor, fontWeight: FontWeight.w600)),
-                            subtitle: Text("Colors, shapes & layout", style: GoogleFonts.splineSans(color: secondaryTextColor, fontSize: 12)),
+                            title: Text("Customize Style", style: TextStyle(fontFamily: 'SplineSans', color: textColor, fontWeight: FontWeight.w600)),
+                            subtitle: Text("Colors, shapes & layout", style: TextStyle(fontFamily: 'SplineSans', color: secondaryTextColor, fontSize: 12)),
                             trailing: Icon(Icons.arrow_forward_ios, size: 16, color: secondaryTextColor),
                             onTap: () {
                                 Navigator.push(
@@ -167,11 +166,11 @@ class DashboardScreen extends StatelessWidget {
                               ),
                               child: Icon(Icons.wallpaper, color: secondaryTextColor),
                             ),
-                            title: Text("Set Live Wallpaper", style: GoogleFonts.splineSans(color: textColor, fontWeight: FontWeight.w600)),
-                            subtitle: Text("Updates daily automatically", style: GoogleFonts.splineSans(color: secondaryTextColor, fontSize: 12)),
+                            title: Text("Set Live Wallpaper", style: TextStyle(fontFamily: 'SplineSans', color: textColor, fontWeight: FontWeight.w600)),
+                            subtitle: Text("Updates daily automatically", style: TextStyle(fontFamily: 'SplineSans', color: secondaryTextColor, fontSize: 12)),
                             trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: AppColors.primary),
                             onTap: () async {
-                                await BackgroundService.openLiveWallpaperPicker();
+                                await WallpaperService.openLiveWallpaperPicker();
                             },
                           ),
                         ],

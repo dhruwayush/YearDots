@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:year_dots/core/constants/app_colors.dart';
 import 'package:year_dots/presentation/viewmodels/home_viewmodel.dart';
 import 'package:year_dots/presentation/widgets/phone_frame_preview.dart';
-import 'package:year_dots/data/services/background_service.dart';
+import 'package:year_dots/data/services/wallpaper_service.dart';
 
 class CustomizerScreen extends StatelessWidget {
   const CustomizerScreen({super.key});
@@ -71,7 +70,7 @@ class CustomizerScreen extends StatelessWidget {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 8),
-                  Text("Customize Wallpaper", style: GoogleFonts.spaceGrotesk(fontSize: 20, fontWeight: FontWeight.bold, color: textColor)),
+                  Text("Customize Wallpaper", style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 20, fontWeight: FontWeight.bold, color: textColor)),
                   const Spacer(),
                   TextButton(
                     onPressed: () {
@@ -222,7 +221,7 @@ class CustomizerScreen extends StatelessWidget {
                                _buildSectionHeader("Text Details", secondaryTextColor),
                                Switch(
                                  value: theme.showText,
-                                 activeColor: AppColors.primary,
+                                 activeThumbColor: AppColors.primary,
                                  onChanged: (val) {
                                    _updateThemeTextVisibility(viewModel, val);
                                  },
@@ -266,7 +265,7 @@ class CustomizerScreen extends StatelessWidget {
         ),
         child: ElevatedButton(
           onPressed: () async {
-             await BackgroundService.openLiveWallpaperPicker();
+             await WallpaperService.openLiveWallpaperPicker();
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
@@ -291,7 +290,7 @@ class CustomizerScreen extends StatelessWidget {
   Widget _buildSectionHeader(String title, Color textColor) {
     return Text(
       title.toUpperCase(),
-      style: GoogleFonts.spaceGrotesk(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.0, color: textColor),
+      style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.0, color: textColor),
     );
   }
 
@@ -331,7 +330,7 @@ class CustomizerScreen extends StatelessWidget {
         currentVal = viewModel.selectedTheme.dotToday;
     }
     
-    final isSelected = currentVal.value == color.value;
+    final isSelected = currentVal == color;
     
     return GestureDetector(
       onTap: () {

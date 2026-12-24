@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:year_dots/core/constants/app_colors.dart';
 import 'package:year_dots/domain/models/year_progress.dart';
-import 'package:year_dots/presentation/painters/dot_grid_painter.dart';
+import 'package:year_dots/presentation/painters/wallpaper_painter.dart';
 
 class PhoneFramePreview extends StatelessWidget {
   final YearProgress progress;
@@ -14,129 +13,63 @@ class PhoneFramePreview extends StatelessWidget {
     required this.theme,
   });
 
+  // The phone is laid out once at this size and scaled to fit, so it keeps its
+  // shape however little room there is.
+  static const double _bezel = 8;
+  static const Size _screen = Size(244, 244 * 19.5 / 9);
+
   @override
   Widget build(BuildContext context) {
-    // DEBUG PRINT
-    debugPrint("PhoneFramePreview Check: showText=${theme.showText}, color=${theme.textPrimary}");
-    
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final double width = constraints.maxWidth;
-        final double height = width * (19.5 / 9);
-
-        return Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceDarker,
-            borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: AppColors.surfaceDark, width: 8),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 20, offset: const Offset(0, 10))],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: Stack(
-              children: [
-                Container(color: theme.background),
-                
-                // Content Layer (Transformed) - removed Transforms, just Stack
-                Positioned.fill(
-                  child: Stack(
-                        children: [
-                            // 2. The Dot Grid (Centered) with Margins for Text
-                            Positioned.fill(
-                              child: Padding(
-                                // Reduced margins to allow dots to be larger
-                                padding: EdgeInsets.symmetric(
-                                  vertical: height * 0.15, // Symmetric 15% top/bottom -> Centers Grid
-                                  horizontal: 16,
-                                ),
-                                child: CustomPaint(
-                                  painter: DotGridPainter(progress: progress, theme: theme),
-                                ),
-                              ),
-                            ),
-                            
-                            if (theme.showText) ...[
-                               // Top Month
-                               Positioned(
-                                 top: height * 0.07, // Centered in top 15% gap
-                                 left: 10, 
-                                 right: 10,
-                                 child: Text(
-                                   progress.monthName,
-                                   textAlign: TextAlign.center,
-                                   style: GoogleFonts.roboto(
-                                     color: theme.textSecondary.withOpacity(1.0), 
-                                     fontSize: width * 0.05, 
-                                     fontWeight: FontWeight.w400,
-                                     letterSpacing: 3.0, 
-                                   ),
-                                 ),
-                               ),
-
-                               // Bottom Stats
-                               Positioned(
-                                 bottom: height * 0.07, // Centered in bottom 15% gap
-                                 left: 10, 
-                                 right: 10,
-                                 child: Row(
-                                   mainAxisAlignment: MainAxisAlignment.center,
-                                   crossAxisAlignment: CrossAxisAlignment.baseline,
-                                   textBaseline: TextBaseline.alphabetic,
-                                   children: [
-                                     Text(
-                                       "${progress.dayOfYear} / ${progress.totalDays}",
-                                       style: GoogleFonts.outfit( 
-                                         color: theme.dotToday, 
-                                         fontSize: width * 0.05, 
-                                         fontWeight: FontWeight.w600,
-                                       ),
-                                     ),
-                                     SizedBox(width: 16), // Increased spacing (was 8)
-                                     Text(
-                                       "${progress.daysLeft} left", 
-                                       style: GoogleFonts.roboto(
-                                         color: theme.textSecondary.withOpacity(0.8),
-                                         fontSize: width * 0.035, 
-                                         fontWeight: FontWeight.w400,
-                                       ),
-                                     ),
-                                   ],
-                                 ),
-                               ),
-                            ],
-                        ],
-                      ),
-                  ),
-                
-                // ... (Status Bar and others)
-                Positioned(
-                  top: 12, left: 24,
-                  child: Text("9:41", style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12, fontWeight: FontWeight.bold)),
+    return FittedBox(
+      child: Container(
+        width: _screen.width + _bezel * 2,
+        height: _screen.height + _bezel * 2,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceDarker,
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(color: AppColors.surfaceDark, width: _bezel),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 20, offset: const Offset(0, 10))],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: WallpaperPainter(progress: progress, theme: theme),
                 ),
-                Align(
-                  alignment: Alignment.topCenter,
-                  child: Container(
-                    width: width * 0.4, height: 24,
-                    decoration: const BoxDecoration(color: Colors.black, borderRadius: BorderRadius.vertical(bottom: Radius.circular(16))),
-                  ),
+              ),
+
+              // Status bar, notch and glass reflection
+              Positioned(
+                top: 12, left: 24,
+                child: Text(
+                  "9:41",
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12, fontWeight: FontWeight.bold),
                 ),
-                Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topRight, end: Alignment.bottomLeft,
-                        colors: [Colors.white.withOpacity(0.05), Colors.transparent, Colors.transparent],
-                      ),
+              ),
+              Align(
+                alignment: Alignment.topCenter,
+                child: Container(
+                  width: _screen.width * 0.4, height: 24,
+                  decoration: const BoxDecoration(color: Colors.black, borderRadius: BorderRadius.vertical(bottom: Radius.circular(16))),
+                ),
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topRight, end: Alignment.bottomLeft,
+                      colors: [Colors.white.withValues(alpha: 0.05), Colors.transparent, Colors.transparent],
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
