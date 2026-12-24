@@ -3,138 +3,148 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YearDots - Visualize Your Life</title>
-    <link rel="icon" href="assets/icon.png" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>YearDots: time, made visible</title>
+    <meta name="description" content="YearDots is a live wallpaper for Android that shows your year as dots, one for each day.">
+    <meta name="theme-color" content="#08080a">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="YearDots: time, made visible">
+    <meta property="og:description" content="YearDots is a live wallpaper for Android that shows your year as dots, one for each day.">
+    <meta property="og:url" content="https://yeardots.vercel.app/">
+    <meta property="og:image" content="https://yeardots.vercel.app/assets/film-poster.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://yeardots.vercel.app/">
+    <link rel="icon" href="assets/icon-192.png" type="image/png">
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
-    <div class="background-globes">
-        <div class="globe globe-1"></div>
-        <div class="globe globe-2"></div>
-        <div class="globe globe-3"></div>
-    </div>
-
-    <header class="glass-header">
-        <div class="logo-container">
-            <img src="assets/icon.png" alt="YearDots Logo" class="logo">
-            <h1>YearDots</h1>
-        </div>
-        <nav>
-            <a href="#features">Features</a>
-            <a href="download/YearDots.apk" class="download-btn-small">Download</a>
+    <header class="site-header">
+        <a class="brand" href="index.html"><img src="assets/icon-192.png" width="34" height="34" alt="">YearDots</a>
+        <nav aria-label="Main">
+            <a href="#film">Watch the film</a>
+            <a href="#app">The app</a>
+            <a href="https://play.google.com/store/apps/details?id=com.yeardots.year_dots">Google Play</a>
         </nav>
     </header>
 
     <main>
         <section class="hero">
-            <div class="hero-content">
-                <h2 class="animate-fade-up">Visualize Your Life <br> One Dot at a Time</h2>
-                <p class="animate-fade-up delay-1">A beautiful live wallpaper that represents your life progress. Stay
-                    motivated, stay aware.</p>
-                <a href="download/YearDots.apk" class="cta-button animate-fade-up delay-2">
-                    <span class="icon">⬇️</span> Download APK
-                </a>
+            <div class="hero-words">
+                <h1>Time, made visible.</h1>
+                <div>
+                    <p>YearDots is a live wallpaper for Android that shows your year as dots, one for each day.</p>
+                    <div class="actions">
+                        <a class="button" href="https://play.google.com/store/apps/details?id=com.yeardots.year_dots">Get it on Google Play</a>
+                        <a href="#film">Watch the film</a>
+                    </div>
+                </div>
             </div>
-            <div class="hero-visual animate-fade-in delay-3">
-                <!-- Abstract visual representation of the dot grid -->
-                <div class="dot-grid-visual">
-                    <div class="dot filled"></div>
-                    <div class="dot filled"></div>
-                    <div class="dot filled"></div>
-                    <div class="dot filled"></div>
-                    <div class="dot filled"></div>
-                    <div class="dot current"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
+            <div>
+                <div id="year" class="year" role="img" aria-label="A year as dots, one for each day"></div>
+            </div>
+            <p id="reading" class="reading">This is your year. Every dot is a day.</p>
+        </section>
+
+        <div class="sky sky-dawn"></div>
+
+        <section class="dawn">
+            <h2>If these are the days you have, how would you like to use them?</h2>
+            <div class="dawn-notes">
+                <ul class="key">
+                    <li>The days behind you</li>
+                    <li class="key-today">Today</li>
+                    <li class="key-open">The days still to come</li>
+                </ul>
+                <div>
+                    <p>A date on a calendar is easy to ignore. When you can see the whole year at once, you notice the
+                        day you're in.</p>
+                    <p>The dots are not a score. A busy day isn't always a good one, and a quiet day isn't a wasted one.
+                    </p>
                 </div>
             </div>
         </section>
 
-        <section id="features" class="features">
-            <h3 class="section-title">Why YearDots?</h3>
-            <div class="feature-grid">
-                <div class="feature-card glass-card">
-                    <div class="feature-icon">📅</div>
-                    <h4>Live Wallpaper</h4>
-                    <p>Always on your home screen. A subtle reminder of the passing time and the value of every day.</p>
+        <div class="sky sky-day"></div>
+
+        <section class="day">
+            <div id="film">
+                <video controls playsinline preload="none" poster="assets/film-poster.jpg" width="1920" height="1080"
+                    aria-label="YearDots film, 33 seconds">
+                    <source src="assets/film.mp4" type="video/mp4">
+                    <track kind="captions" src="assets/film.vtt" srclang="en" label="English">
+                </video>
+            </div>
+
+            <h2 id="app">There when you unlock your phone</h2>
+            <div class="screens">
+                <div>
+                    <img src="assets/wallpaper.webp" width="540" height="1170" loading="lazy"
+                        alt="The YearDots wallpaper: rows of dots for the year, with today in orange and 202 days left">
+                    <h3>It keeps itself up to date</h3>
+                    <p>A new dot lights up each day, leap years included. You never have to open the app.</p>
                 </div>
-                <div class="feature-card glass-card">
-                    <div class="feature-icon">🎨</div>
-                    <h4>Customizable</h4>
-                    <p>Adjust colors, themes, and styles to match your aesthetic using the built-in settings.</p>
+                <div>
+                    <img src="assets/themes.webp" width="540" height="1170" loading="lazy"
+                        alt="The customizer with a row of themes and the Forest theme selected">
+                    <h3>Choose how it looks</h3>
+                    <p>Pick a theme or your own colors. Move and resize the dots so your clock stays clear.</p>
                 </div>
-                <div class="feature-card glass-card">
-                    <div class="feature-icon">⚡</div>
-                    <h4>Battery Efficient</h4>
-                    <p>Optimized to use minimal battery while keeping your home screen alive and dynamic.</p>
+                <div>
+                    <img src="assets/special-days.webp" width="540" height="1170" loading="lazy"
+                        alt="The wallpaper with a pink, a blue and a yellow dot on later days of the year">
+                    <h3>Mark the days that matter</h3>
+                    <p>Give a birthday, an anniversary or a holiday its own color.</p>
+                </div>
+                <div>
+                    <img src="assets/countdown.webp" width="540" height="1170" loading="lazy"
+                        alt="A countdown called Final Exam, shown as 30 large dots with 20 days left">
+                    <h3>See the days until something</h3>
+                    <p>Show a trip, an exam or a 100-day goal instead of the year.</p>
+                </div>
+            </div>
+
+            <div class="widget">
+                <img src="assets/widget.webp" width="952" height="430" loading="lazy"
+                    alt="The YearDots home screen widget, showing the year as a wide block of dots">
+                <div>
+                    <h3>Keep your own wallpaper</h3>
+                    <p>Add the widget to your home screen and leave your wallpaper as it is.</p>
                 </div>
             </div>
         </section>
 
-        <section id="screenshots" class="screenshots">
-            <h3 class="section-title">See It in Action</h3>
-            <div class="screenshot-grid">
-                <img src="screenshots/2_lockscreen_real.png" width="460" height="1024" loading="lazy"
-                    alt="YearDots on a phone lock screen, with one dot for each day of the year">
-                <img src="screenshots/1_dashboard_real.png" width="460" height="1024" loading="lazy"
-                    alt="YearDots home screen showing a wallpaper preview, percent complete and days left">
-                <img src="screenshots/3_customizer_real.png" width="460" height="1024" loading="lazy"
-                    alt="YearDots customizer with colour, background and grid density options">
-            </div>
+        <div class="sky sky-dusk"></div>
+
+        <section class="dusk">
+            <ul>
+                <li>No streaks.</li>
+                <li>No scores.</li>
+                <li>No notifications.</li>
+                <li>No account.</li>
+            </ul>
+            <p>Look for a second, remember what matters, and get back to your day. The app has no internet permission,
+                so it can't send your dates anywhere. <a href="privacy.html">Read the privacy policy</a></p>
         </section>
 
-        <section id="install" class="install">
-            <h3 class="section-title">How to Install</h3>
-            <div class="install-steps">
-                <div class="step-card glass-card animate-fade-up">
-                    <div class="step-number">1</div>
-                    <h4>Download</h4>
-                    <p>Click the download button above to get the YearDots APK file.</p>
-                </div>
-                <div class="arrow">➜</div>
-                <div class="step-card glass-card animate-fade-up delay-1">
-                    <div class="step-number">2</div>
-                    <h4>Allow Source</h4>
-                    <p>If prompted, allow installation from "Unknown Sources" in settings.</p>
-                </div>
-                <div class="arrow">➜</div>
-                <div class="step-card glass-card animate-fade-up delay-2">
-                    <div class="step-number">3</div>
-                    <h4>Installs</h4>
-                    <p>Open the file and tap "Install". Set it as your wallpaper!</p>
-                </div>
-            </div>
-        </section>
-        <section id="feedback" class="feedback">
-            <h3 class="section-title">Feedback</h3>
-            <p>Help us improve YearDots.</p>
-            <div class="feedback-buttons">
-                <a href="request.html" class="feedback-btn glass-card">
-                    <span class="btn-icon">💡</span> Request Feature
-                </a>
-                <a href="bug.html" class="feedback-btn glass-card">
-                    <span class="btn-icon">🐛</span> Report Bug
-                </a>
-            </div>
+        <div class="sky sky-night"></div>
+
+        <section class="close">
+            <h2>This day is part of your life. Be here for it.</h2>
+            <a class="button" href="https://play.google.com/store/apps/details?id=com.yeardots.year_dots">Get it on Google Play</a>
         </section>
     </main>
 
-    <footer class="glass-footer">
-        <p>Made by Dhruwayush ⚡</p>
-        <p style="margin-top: 10px; font-size: 0.8rem;"><a href="privacy.html"
-                style="color: rgba(255,255,255,0.5); text-decoration: none;">Privacy Policy</a></p>
+    <footer class="site-footer">
+        <p>Made by Dhruwayush</p>
+        <nav aria-label="More">
+            <a href="request.html">Suggest an idea</a>
+            <a href="bug.html">Report a problem</a>
+            <a href="privacy.html">Privacy</a>
+        </nav>
     </footer>
+
+    <script src="year.js"></script>
 </body>
 
 </html>

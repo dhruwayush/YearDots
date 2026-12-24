@@ -3,86 +3,63 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Report Bug - YearDots</title>
-    <link rel="icon" href="assets/icon.png" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Report a problem - YearDots</title>
+    <meta name="description" content="Report a problem with YearDots.">
+    <meta name="theme-color" content="#08080a">
+    <link rel="icon" href="assets/icon-192.png" type="image/png">
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
-    <div class="background-globes">
-        <div class="globe globe-1"></div>
-        <div class="globe globe-2"></div>
-        <div class="globe globe-3"></div>
-    </div>
-
-    <header class="glass-header">
-        <div class="logo-container">
-            <a href="index.html"
-                style="text-decoration: none; display: flex; align-items: center; gap: 10px; color: inherit;">
-                <img src="assets/icon.png" alt="YearDots Logo" class="logo">
-                <h1>YearDots</h1>
-            </a>
-        </div>
-        <nav>
+    <header class="site-header">
+        <a class="brand" href="index.html"><img src="assets/icon-192.png" width="34" height="34" alt="">YearDots</a>
+        <nav aria-label="Main">
             <a href="index.html">Home</a>
-            <a href="download/YearDots.apk" class="download-btn-small">Download</a>
+            <a href="https://play.google.com/store/apps/details?id=com.yeardots.year_dots">Google Play</a>
         </nav>
     </header>
 
-    <main>
-        <section class="request-section">
-            <h2 class="section-title animate-fade-up">Report a Bug</h2>
-            <p class="animate-fade-up delay-1">Found something broken? Help us fix it!</p>
+    <main class="page">
+        <h1>Report a problem</h1>
+        <p>Tell us what went wrong and we will look into it.</p>
 
-            <form class="glass-form animate-fade-up delay-2" onsubmit="sendEmail(event)">
-                <div class="form-group">
-                    <label for="title">Bug Title</label>
-                    <input type="text" id="title" required placeholder="e.g., App crashes on open">
-                </div>
-
-                <div class="form-group">
-                    <label for="severity">Severity</label>
-                    <select id="severity">
-                        <option value="Low">Low - Visual glitch / Minor annoyance</option>
-                        <option value="Medium" selected>Medium - Feature not working</option>
-                        <option value="High">High - App crashes / Unusable</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="description">Steps to Reproduce</label>
-                    <textarea id="description" required rows="5"
-                        placeholder="1. Open Settings...&#10;2. Tap on...&#10;3. Observed behavior..."></textarea>
-                </div>
-
-                <button type="submit" class="submit-btn"
-                    style="background: linear-gradient(135deg, #ff5252 0%, #ff1744 100%);">
-                    <span class="btn-icon">🐞</span> Submit Report
-                </button>
-            </form>
-        </section>
+        <form id="form">
+            <label>What went wrong
+                <input name="title" required placeholder="For example: the wallpaper shows the wrong day">
+            </label>
+            <label>How bad it is
+                <select name="level">
+                        <option>It looks wrong</option>
+                        <option selected>Something does not work</option>
+                        <option>The app closes or cannot be used</option>
+                </select>
+            </label>
+            <label>How to make it happen again
+                <textarea name="details" required rows="6" placeholder="What you tapped, what you expected and what you saw. Your phone model helps too."></textarea>
+            </label>
+            <button class="button" type="submit">Write the email</button>
+            <p class="hint">This opens your email app with the message ready to send.</p>
+        </form>
     </main>
 
-    <footer class="glass-footer">
-        <p>Made by Dhruwayush ⚡</p>
-        <p style="margin-top: 10px; font-size: 0.8rem;"><a href="privacy.html"
-                style="color: rgba(255,255,255,0.5); text-decoration: none;">Privacy Policy</a></p>
+    <footer class="site-footer">
+        <p>Made by Dhruwayush</p>
+        <nav aria-label="More">
+            <a href="request.html">Suggest an idea</a>
+            <a href="bug.html">Report a problem</a>
+            <a href="privacy.html">Privacy</a>
+        </nav>
     </footer>
 
     <script>
-        function sendEmail(event) {
+        document.getElementById('form').addEventListener('submit', (event) => {
             event.preventDefault();
-            const title = document.getElementById('title').value;
-            const description = document.getElementById('description').value;
-            const severity = document.getElementById('severity').value;
-
-            const subject = `Bug Report: ${title}`;
-            const body = `Severity: ${severity}\n\nDetails:\n${description}`;
-
-            window.location.href = `mailto:dhruwayush@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        }
+            const { title, level, details } = event.target.elements;
+            const subject = `Bug Report: ${title.value}`;
+            const body = `Severity: ${level.value}\n\nDetails:\n${details.value}`;
+            location.href = `mailto:dhruwayush@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        });
     </script>
 </body>
 

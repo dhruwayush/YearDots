@@ -36,12 +36,12 @@ cd android && ./gradlew :app:testDebugUnitTest
 
 1. Raise `version` in `pubspec.yaml` and `appVersion` in `lib/core/constants/app_info.dart`. The number after `+` must go up every release.
 2. Put your signing details in `android/key.properties` (never commit it).
-3. Build one APK per processor type:
+3. Build the app bundle and upload `build/app/outputs/bundle/release/app-release.aab` in the Play Console:
 
    ```bash
-   flutter build apk --release --split-per-abi
+   flutter build appbundle --release
    ```
 
-`app-arm64-v8a-release.apk` suits nearly all current phones and is much smaller than a combined APK. `app-armeabi-v7a-release.apk` is for old 32-bit phones.
+The number after `+` must be higher than the one on Google Play. Google Play makes a small download for each phone from the bundle.
 
-Once you publish a split APK, keep publishing split ones. Flutter adds 2000 to the arm64 build number (1000 for 32-bit), so a later combined APK would count as a downgrade and Android would refuse to install it.
+`website/download/YearDots.apk` is an old build. The website no longer links to it.
