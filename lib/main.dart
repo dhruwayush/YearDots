@@ -1,17 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart'; // Add provider
-import 'package:year_dots/data/services/background_service.dart';
-import 'package:year_dots/presentation/screens/dashboard_screen.dart'; // New screen
-import 'package:year_dots/presentation/viewmodels/home_viewmodel.dart'; // Needed for provider
+import 'package:provider/provider.dart';
+import 'package:year_dots/presentation/screens/dashboard_screen.dart';
+import 'package:year_dots/presentation/viewmodels/home_viewmodel.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await BackgroundService.initialize();
-  // Register the task immediately for now (or maybe checking if already registered)
-  // For a robust app, we might do this in the ViewModel or a specialized init logic
-  // but for simplicity doing it here is fine.
-  await BackgroundService.registerDailyTask(); 
-  
+void main() {
   runApp(const MyApp());
 }
 

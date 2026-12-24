@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:year_dots/core/constants/app_colors.dart';
+import 'package:year_dots/core/constants/app_theme.dart';
+import 'package:year_dots/presentation/native_actions.dart';
 import 'package:year_dots/presentation/viewmodels/home_viewmodel.dart';
 import 'package:year_dots/presentation/widgets/phone_frame_preview.dart';
-import 'package:year_dots/data/services/background_service.dart';
 
 class CustomizerScreen extends StatelessWidget {
   const CustomizerScreen({super.key});
 
-  // Curated Palette for Dark Mode
+  // For the highlight and the text
   static const List<Color> _colorPalette = [
     Colors.white,
     AppColors.primary,
@@ -26,9 +26,11 @@ class CustomizerScreen extends StatelessWidget {
     Color(0xFF2979FF),
     Color(0xFF3D5AFE),
     Color(0xFF607D8B),
+    Color(0xFF1F2937), // For light backgrounds
   ];
 
   static const List<Color> _backgroundPalette = [
+    Color(0xFF0F172A), // Default
     AppColors.backgroundDark,
     Colors.black,
     Color(0xFF1A237E),
@@ -40,13 +42,16 @@ class CustomizerScreen extends StatelessWidget {
     Color(0xFF311B92),
     Color(0xFF0D47A1),
     Color(0xFFB71C1C),
+    Color(0xFFF7F3EA),
+    Color(0xFFE3F4EC),
+    Colors.white,
   ];
 
   @override
   Widget build(BuildContext context) {
     final viewModel = Provider.of<HomeViewModel>(context);
     final theme = viewModel.selectedTheme;
-    final progress = viewModel.yearProgress;
+    final progress = viewModel.progress;
     final isDark = viewModel.isDarkMode;
     
     // Theme-aware colors
@@ -71,7 +76,7 @@ class CustomizerScreen extends StatelessWidget {
                     onPressed: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 8),
-                  Text("Customize Wallpaper", style: GoogleFonts.spaceGrotesk(fontSize: 20, fontWeight: FontWeight.bold, color: textColor)),
+                  Text("Customize Wallpaper", style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 20, fontWeight: FontWeight.bold, color: textColor)),
                   const Spacer(),
                   TextButton(
                     onPressed: () {
@@ -116,6 +121,20 @@ class CustomizerScreen extends StatelessWidget {
                       child: ListView(
                         padding: const EdgeInsets.all(24),
                         children: [
+                          // Section: Themes
+                          _buildSectionHeader("Themes", secondaryTextColor),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            height: 92,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: ThemePreset.all.length,
+                              separatorBuilder: (context, index) => const SizedBox(width: 12),
+                              itemBuilder: (context, index) => _buildPreset(viewModel, ThemePreset.all[index], isDark, textColor),
+                            ),
+                          ),
+
+                          const SizedBox(height: 32),
                           // Section: Dot Style
                           _buildSectionHeader("Dot Style", secondaryTextColor),
                           const SizedBox(height: 12),
@@ -125,7 +144,7 @@ class CustomizerScreen extends StatelessWidget {
                                 "Round", 
                                 Icons.circle, 
                                 theme.dotStyle == DotStyle.round,
-                                () => _updateThemeStyle(viewModel, DotStyle.round),
+                                () => viewModel.setTheme(theme.copyWith(dotStyle: DotStyle.round)),
                                 isDark,
                                 textColor,
                                 surfaceDarkerColor,
@@ -135,7 +154,7 @@ class CustomizerScreen extends StatelessWidget {
                                 "Square", 
                                 Icons.square_rounded, 
                                 theme.dotStyle == DotStyle.square,
-                                () => _updateThemeStyle(viewModel, DotStyle.square),
+                                () => viewModel.setTheme(theme.copyWith(dotStyle: DotStyle.square)),
                                 isDark,
                                 textColor,
                                 surfaceDarkerColor,
@@ -144,6 +163,56 @@ class CustomizerScreen extends StatelessWidget {
                           ),
 
                           const SizedBox(height: 32),
+
+                          // Section: Position and size
+                          _buildSectionHeader("Position", secondaryTextColor),
+                          const SizedBox(height: 4),
+                          Text("Move the dots clear of your lock screen clock.", style: TextStyle(color: secondaryTextColor, fontSize: 12)),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              for (final (label, icon, position) in const [
+                                ("Top", Icons.vertical_align_top, DotPosition.top),
+                                ("Middle", Icons.vertical_align_center, DotPosition.middle),
+                                ("Bottom", Icons.vertical_align_bottom, DotPosition.bottom),
+                              ]) ...[
+                                if (position != DotPosition.top) const SizedBox(width: 12),
+                                _buildStyleOption(
+                                  label,
+                                  icon,
+                                  theme.dotPosition == position,
+                                  () => viewModel.setTheme(theme.copyWith(dotPosition: position)),
+                                  isDark,
+                                  textColor,
+                                  surfaceDarkerColor,
+                                ),
+                              ],
+                            ],
+                          ),
+
+                          const SizedBox(height: 32),
+                          _buildSectionHeader("Size", secondaryTextColor),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              for (final (label, icon, size) in const [
+                                ("Small", Icons.photo_size_select_small, DotSize.small),
+                                ("Medium", Icons.photo_size_select_large, DotSize.medium),
+                                ("Large", Icons.photo_size_select_actual_outlined, DotSize.large),
+                              ]) ...[
+                                if (size != DotSize.small) const SizedBox(width: 12),
+                                _buildStyleOption(
+                                  label,
+                                  icon,
+                                  theme.dotSize == size,
+                                  () => viewModel.setTheme(theme.copyWith(dotSize: size)),
+                                  isDark,
+                                  textColor,
+                                  surfaceDarkerColor,
+                                ),
+                              ],
+                            ],
+                          ),
 
                           const SizedBox(height: 32),
                           // Section: Highlight Color (Dot)
@@ -178,15 +247,15 @@ class CustomizerScreen extends StatelessWidget {
                           const SizedBox(height: 32),
 
                           // Section: Grid Density
-                          _buildSectionHeader("Grid Density", secondaryTextColor),
+                          _buildSectionHeader("Dots per Row", secondaryTextColor),
                           const SizedBox(height: 12),
                           Row(
                             children: [
                               _buildStyleOption(
-                                "Large", 
+                                "Fewer", 
                                 Icons.grid_view, 
                                 theme.gridColumns == 12,
-                                () => _updateThemeGrid(viewModel, 12),
+                                () => viewModel.setTheme(theme.copyWith(gridColumns: 12)),
                                 isDark,
                                 textColor,
                                 surfaceDarkerColor,
@@ -196,17 +265,17 @@ class CustomizerScreen extends StatelessWidget {
                                 "Standard", 
                                 Icons.grid_on, 
                                 theme.gridColumns == 15,
-                                () => _updateThemeGrid(viewModel, 15),
+                                () => viewModel.setTheme(theme.copyWith(gridColumns: 15)),
                                 isDark,
                                 textColor,
                                 surfaceDarkerColor,
                               ),
                               const SizedBox(width: 12),
                               _buildStyleOption(
-                                "Compact", 
+                                "More", 
                                 Icons.apps, 
                                 theme.gridColumns == 19,
-                                () => _updateThemeGrid(viewModel, 19),
+                                () => viewModel.setTheme(theme.copyWith(gridColumns: 19)),
                                 isDark,
                                 textColor,
                                 surfaceDarkerColor,
@@ -222,9 +291,9 @@ class CustomizerScreen extends StatelessWidget {
                                _buildSectionHeader("Text Details", secondaryTextColor),
                                Switch(
                                  value: theme.showText,
-                                 activeColor: AppColors.primary,
+                                 activeThumbColor: AppColors.primary,
                                  onChanged: (val) {
-                                   _updateThemeTextVisibility(viewModel, val);
+                                   viewModel.setTheme(theme.copyWith(showText: val));
                                  },
                                )
                             ],
@@ -266,7 +335,7 @@ class CustomizerScreen extends StatelessWidget {
         ),
         child: ElevatedButton(
           onPressed: () async {
-             await BackgroundService.openLiveWallpaperPicker();
+             await openWallpaperPicker(context);
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
@@ -291,7 +360,7 @@ class CustomizerScreen extends StatelessWidget {
   Widget _buildSectionHeader(String title, Color textColor) {
     return Text(
       title.toUpperCase(),
-      style: GoogleFonts.spaceGrotesk(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.0, color: textColor),
+      style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.0, color: textColor),
     );
   }
 
@@ -331,16 +400,17 @@ class CustomizerScreen extends StatelessWidget {
         currentVal = viewModel.selectedTheme.dotToday;
     }
     
-    final isSelected = currentVal.value == color.value;
+    final isSelected = currentVal == color;
     
     return GestureDetector(
       onTap: () {
+        final theme = viewModel.selectedTheme;
         if (isBackground) {
-             _updateThemeBackgroundColor(viewModel, color);
+          viewModel.setTheme(theme.withBackground(color));
         } else if (isText) {
-          _updateThemeTextColor(viewModel, color);
+          viewModel.setTheme(theme.copyWith(textPrimary: color));
         } else {
-          _updateThemeColor(viewModel, color);
+          viewModel.setTheme(theme.copyWith(dotToday: color));
         }
       },
       child: Container(
@@ -360,56 +430,41 @@ class CustomizerScreen extends StatelessWidget {
     );
   }
 
-  void _updateThemeStyle(HomeViewModel vm, DotStyle style) {
-     final current = vm.selectedTheme;
-     final newTheme = _createNewTheme(current, style: style);
-     vm.setTheme(newTheme);
-  }
+  Widget _buildPreset(HomeViewModel viewModel, ThemePreset preset, bool isDark, Color textColor) {
+    final isSelected = viewModel.selectedTheme.matchesPreset(preset);
+    final colors = AppTheme.defaults.withPreset(preset);
 
-  void _updateThemeColor(HomeViewModel vm, Color color) {
-     final current = vm.selectedTheme;
-     final newTheme = _createNewTheme(current, dotToday: color);
-     vm.setTheme(newTheme);
-  }
-
-  void _updateThemeTextColor(HomeViewModel vm, Color color) {
-     final current = vm.selectedTheme;
-     final newTheme = _createNewTheme(current, textPrimary: color, textSecondary: color.withValues(alpha: 0.6));
-     vm.setTheme(newTheme);
-  }
-
-  void _updateThemeBackgroundColor(HomeViewModel vm, Color color) {
-     final current = vm.selectedTheme;
-     final newTheme = _createNewTheme(current, background: color);
-     vm.setTheme(newTheme);
-  }
-  
-  void _updateThemeTextVisibility(HomeViewModel vm, bool visible) {
-      final current = vm.selectedTheme;
-      final newTheme = _createNewTheme(current, showText: visible);
-      vm.setTheme(newTheme);
-  }
-
-  void _updateThemeGrid(HomeViewModel vm, int columns) {
-     final current = vm.selectedTheme;
-     final newTheme = _createNewTheme(current, gridColumns: columns);
-     vm.setTheme(newTheme);
-  }
-
-  AppTheme _createNewTheme(AppTheme current, {DotStyle? style, Color? dotToday, Color? textPrimary, Color? textSecondary, bool? showText, Color? background, int? gridColumns}) {
-     return AppTheme(
-       id: 'custom_${DateTime.now().millisecondsSinceEpoch}', 
-       name: 'Custom',
-       background: background ?? current.background,
-       surface: current.surface,
-       dotPassed: current.dotPassed,
-       dotToday: dotToday ?? current.dotToday,
-       dotFuture: current.dotFuture,
-       textPrimary: textPrimary ?? current.textPrimary,
-       textSecondary: textSecondary ?? current.textSecondary,
-       dotStyle: style ?? current.dotStyle,
-       showText: showText ?? current.showText,
-       gridColumns: gridColumns ?? current.gridColumns,
-     );
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: GestureDetector(
+        onTap: () => viewModel.setTheme(viewModel.selectedTheme.withPreset(preset)),
+        child: Column(
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: preset.background,
+                borderRadius: BorderRadius.circular(16),
+                border: isSelected
+                    ? Border.all(color: AppColors.primary, width: 3)
+                    : Border.all(color: isDark ? Colors.white10 : Colors.black12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 4,
+                children: [
+                  for (final color in [colors.dotPassed, colors.dotToday, colors.dotFuture])
+                    CircleAvatar(radius: 6, backgroundColor: color),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(preset.name, style: TextStyle(color: textColor, fontSize: 12)),
+          ],
+        ),
+      ),
+    );
   }
 }

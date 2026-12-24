@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:year_dots/core/constants/app_colors.dart';
-import 'package:year_dots/data/services/background_service.dart';
+import 'package:year_dots/core/constants/app_info.dart';
+import 'package:year_dots/presentation/native_actions.dart';
 import 'package:year_dots/presentation/viewmodels/home_viewmodel.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -30,7 +31,7 @@ class SettingsScreen extends StatelessWidget {
         centerTitle: true,
         title: Text(
           "Settings",
-          style: GoogleFonts.spaceGrotesk(fontSize: 18, fontWeight: FontWeight.bold, color: textColor),
+          style: TextStyle(fontFamily: 'SpaceGrotesk', fontSize: 18, fontWeight: FontWeight.bold, color: textColor),
         ),
       ),
       body: ListView(
@@ -39,7 +40,7 @@ class SettingsScreen extends StatelessWidget {
           _buildAppearanceCard(context, viewModel, isDark, textColor, secondaryTextColor, surfaceColor),
           const SizedBox(height: 30),
           
-          _buildDonateCard(),
+          _buildDonateCard(context),
           const SizedBox(height: 30),
 
           _buildSectionTitle("LIVE WALLPAPER", textColor: secondaryTextColor),
@@ -62,7 +63,8 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 Text(
                   "Made by Dhruwayush ⚡",
-                  style: GoogleFonts.spaceGrotesk(
+                  style: TextStyle(
+                    fontFamily: 'SpaceGrotesk',
                     fontSize: 14, 
                     fontWeight: FontWeight.w600,
                     color: secondaryTextColor
@@ -70,7 +72,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "YearDots v1.8",
+                  "YearDots v$appVersion",
                   style: TextStyle(color: secondaryTextColor.withValues(alpha: 0.5), fontSize: 12),
                 ),
               ],
@@ -137,14 +139,14 @@ class SettingsScreen extends StatelessWidget {
           Switch.adaptive(
             value: isDark,
             onChanged: (_) => viewModel.toggleThemeMode(),
-            activeColor: AppColors.primary,
+            activeThumbColor: AppColors.primary,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildDonateCard() {
+  Widget _buildDonateCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -178,7 +180,8 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 "Support Development",
-                style: GoogleFonts.spaceGrotesk(
+                style: TextStyle(
+                  fontFamily: 'SpaceGrotesk',
                   fontSize: 18, 
                   fontWeight: FontWeight.bold, 
                   color: Colors.white
@@ -189,7 +192,8 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             "If you enjoy using YearDots, consider supporting its focused development! Your support keeps the dots moving.",
-            style: GoogleFonts.inter(
+            style: TextStyle(
+              fontFamily: 'Inter',
               fontSize: 14, 
               height: 1.5, 
               color: Colors.white.withValues(alpha: 0.9)
@@ -199,7 +203,7 @@ class SettingsScreen extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () => _launchUrl('upi://pay?pa=paytmqr28100505010119630dcxadmy@paytm&pn=Paytm%20Merchant&mc=5499&mode=02&orgid=000000&paytmqr=28100505010119630DCXADMY&sign=MEUCIGxKP4ucXxOCaNOYr5HDimqzUxRF7N9W9DOEKvP3oop+AiEAgA85+WNYmc77eGWPn+J8j70KhpinRIgkX5YXOH43BI4=&tn=YearDots'),
+              onPressed: () => _launchUrl(context, failureMessage: 'No UPI app found on this phone.', 'upi://pay?pa=paytmqr28100505010119630dcxadmy@paytm&pn=Paytm%20Merchant&mc=5499&mode=02&orgid=000000&paytmqr=28100505010119630DCXADMY&sign=MEUCIGxKP4ucXxOCaNOYr5HDimqzUxRF7N9W9DOEKvP3oop+AiEAgA85+WNYmc77eGWPn+J8j70KhpinRIgkX5YXOH43BI4=&tn=YearDots'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: Colors.pink.shade500,
@@ -245,7 +249,7 @@ class SettingsScreen extends StatelessWidget {
             trailing: Icon(Icons.arrow_outward, size: 16, color: secondaryTextColor),
             textColor: textColor,
             secondaryTextColor: secondaryTextColor,
-            onTap: () => _launchUrl('https://yeardots.vercel.app/request.html'),
+            onTap: () => _launchUrl(context, 'https://yeardots.vercel.app/request.html'),
           ),
           Divider(height: 1, color: secondaryTextColor.withValues(alpha: 0.1), indent: 60, endIndent: 20),
           _buildActionRow(
@@ -256,24 +260,32 @@ class SettingsScreen extends StatelessWidget {
             trailing: Icon(Icons.arrow_outward, size: 16, color: secondaryTextColor),
             textColor: textColor,
             secondaryTextColor: secondaryTextColor,
-            onTap: () => _launchUrl('https://yeardots.vercel.app/bug.html'),
+            onTap: () => _launchUrl(context, 'https://yeardots.vercel.app/bug.html'),
           ),
         ],
       ),
     );
   }
 
-  Future<void> _launchUrl(String urlString) async {
-    final Uri url = Uri.parse(urlString);
-    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-      debugPrint('Could not launch $url');
+  Future<void> _launchUrl(BuildContext context, String url, {String failureMessage = 'Could not open the link.'}) async {
+    final messenger = ScaffoldMessenger.of(context);
+    var launched = false;
+    try {
+      launched = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } on PlatformException catch (e) {
+      // Thrown when no installed app can open the link.
+      debugPrint('Could not launch $url: ${e.message}');
+    }
+    if (!launched) {
+      messenger.showSnackBar(SnackBar(content: Text(failureMessage)));
     }
   }
 
   Widget _buildSectionTitle(String title, {required Color textColor}) {
     return Text(
       title,
-      style: GoogleFonts.spaceGrotesk(
+      style: TextStyle(
+        fontFamily: 'SpaceGrotesk',
         color: textColor,
         fontSize: 12,
         fontWeight: FontWeight.bold,
@@ -321,7 +333,7 @@ class SettingsScreen extends StatelessWidget {
             width: double.infinity,
             child: OutlinedButton(
               onPressed: () async {
-                await BackgroundService.openLiveWallpaperPicker();
+                await openWallpaperPicker(context);
               },
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
@@ -361,7 +373,7 @@ class SettingsScreen extends StatelessWidget {
             textColor: textColor,
             secondaryTextColor: secondaryTextColor,
             onTap: () async {
-                 await BackgroundService.openLiveWallpaperPicker();
+                 await openWallpaperPicker(context);
             },
           ),
         ],
